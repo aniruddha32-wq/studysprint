@@ -208,6 +208,10 @@
           </div>
           <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Clear Filters</button>
         </div>
+        <div class="filter-row export-row">
+          <button type="button" class="btn btn-ghost" id="exportJsonBtn" title="Export sessions as JSON">Export JSON</button>
+          <button type="button" class="btn btn-ghost" id="exportCsvBtn" title="Export sessions as CSV">Export CSV</button>
+        </div>
         <div class="filter-count" id="filterCount">Showing 0 of 0 sessions</div>
       </div>
 
@@ -278,6 +282,18 @@
           <p class="coach-hint">Click "Generate Today's Sprint Plan" for personalized recommendations.</p>
         </div>
         <button type="button" class="btn btn-accent" id="generatePlanBtn">Generate Today's Sprint Plan</button>
+      </section>
+
+      <!-- Revision Queue -->
+      <section class="hud-panel queue-panel" aria-labelledby="queueTitle">
+        <h2 class="panel-title" id="queueTitle">Revision Queue</h2>
+        <div class="queue-list" id="queueList" role="list">
+          <!-- Rendered dynamically -->
+        </div>
+        <div class="empty-state hidden" id="queueEmpty">
+          <p>No revision needed yet.</p>
+          <p class="hint">Subjects with low confidence will appear here.</p>
+        </div>
       </section>
     </section>
 
