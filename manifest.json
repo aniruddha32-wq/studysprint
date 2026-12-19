@@ -1,0 +1,21 @@
+{
+  "name": "StudySprint",
+  "short_name": "StudySprint",
+  "description": "Client-side study productivity app with exam tracking, revision queue, focus timer, and XP progression",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101713",
+  "theme_color": "#101713",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23101713' width='100' height='100' rx='20'/><path d='M25 50 L35 60 L75 30' stroke='%2334D399' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='75' cy='30' r='6' fill='%2334D399'/></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "lang": "en",
+  "dir": "ltr"
+}

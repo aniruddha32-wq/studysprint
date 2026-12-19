@@ -6,6 +6,7 @@
   <meta name="description" content="StudySprint — Smart Study Planner for IAIB 2026">
   <title>StudySprint — Smart Study Planner</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
@@ -156,20 +157,22 @@
         <section class="hud-panel chart-panel" aria-labelledby="chartTitle">
           <div class="chart-header">
             <h2 class="panel-title" id="chartTitle">Study Time per Subject</h2>
-            <div class="chart-toggle">
-              <button type="button" class="toggle-btn active" data-chart="bar" aria-pressed="true">Bar</button>
-              <button type="button" class="toggle-btn" data-chart="doughnut" aria-pressed="false">Doughnut</button>
+            <div class="chart-controls">
+              <div class="chart-toggle">
+                <button type="button" class="toggle-btn active" data-chart="bar" aria-pressed="true">Bar</button>
+                <button type="button" class="toggle-btn" data-chart="doughnut" aria-pressed="false">Doughnut</button>
+              </div>
+              <div class="chart-period-toggle">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="chartPeriodToggle" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <span id="chartPeriodLabel">Last 7 Days</span>
+              </div>
             </div>
           </div>
           <div class="chart-container">
             <canvas id="studyChart" aria-label="Study time per subject chart"></canvas>
-          </div>
-          <div class="chart-period-toggle">
-            <label class="toggle-switch">
-              <input type="checkbox" id="chartPeriodToggle" checked>
-              <span class="toggle-slider"></span>
-            </label>
-            <span id="chartPeriodLabel">Last 7 Days</span>
           </div>
         </section>
       </aside>
@@ -211,6 +214,7 @@
         <div class="filter-row export-row">
           <button type="button" class="btn btn-ghost" id="exportJsonBtn" title="Export sessions as JSON">Export JSON</button>
           <button type="button" class="btn btn-ghost" id="exportCsvBtn" title="Export sessions as CSV">Export CSV</button>
+          <button type="button" class="btn btn-ghost" id="importJsonBtn" title="Import StudySprint JSON backup">Import JSON</button>
         </div>
         <div class="filter-count" id="filterCount">Showing 0 of 0 sessions</div>
       </div>
@@ -268,6 +272,10 @@
             <label for="examDate">Exam Date <span class="required">*</span></label>
             <input type="date" id="examDate" required min="">
           </div>
+          <div class="form-row">
+            <label for="examDescription">Description (Optional)</label>
+            <input type="text" id="examDescription" maxlength="200" placeholder="Exam details, location, etc.">
+          </div>
           <div class="form-actions">
             <button type="button" class="btn btn-primary" id="saveExamBtn">Save Exam</button>
             <button type="button" class="btn btn-secondary" id="cancelExamBtn">Cancel</button>
@@ -293,6 +301,36 @@
         <div class="empty-state hidden" id="queueEmpty">
           <p>No revision needed yet.</p>
           <p class="hint">Subjects with low confidence will appear here.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="addRevisionBtn">Add Revision</button>
+        <div class="revision-form hidden" id="revisionForm">
+          <input type="hidden" id="editRevisionId">
+          <div class="form-row">
+            <label for="revisionTopic">Topic <span class="required">*</span></label>
+            <input type="text" id="revisionTopic" required maxlength="80" placeholder="e.g., Newton's Laws, Essay Structure">
+          </div>
+          <div class="form-row">
+            <label for="revisionSubject">Subject <span class="required">*</span></label>
+            <select id="revisionSubject" required>
+              <option value="">Select Subject</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="revisionDueDate">Due Date (Optional)</label>
+            <input type="date" id="revisionDueDate" min="">
+          </div>
+          <div class="form-row">
+            <label for="revisionPriority">Priority <span class="required">*</span></label>
+            <select id="revisionPriority" required>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="saveRevisionBtn">Save Revision</button>
+            <button type="button" class="btn btn-secondary" id="cancelRevisionBtn">Cancel</button>
+          </div>
         </div>
       </section>
     </section>
