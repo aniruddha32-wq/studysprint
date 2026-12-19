@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StudySprint — Smart Study Planner for IAIB 2026">
+  <title>StudySprint — Smart Study Planner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header / HUD Top Bar -->
+    <header class="hud-header">
+      <h1 class="app-title">StudySprint</h1>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="loadSampleBtn" title="Load sample data for demo">Load Sample Data</button>
+        <div class="xp-level" id="xpLevel">Level 1 — Novice</div>
+      </div>
+    </header>
+
+    <!-- Smart Alerts Panel -->
+    <section class="hud-panel alerts-panel" id="alertsPanel" aria-live="polite">
+      <h2 class="panel-title">Smart Alerts</h2>
+      <div class="alerts-list" id="alertsList"></div>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Form + History -->
+      <section class="hud-panel form-panel" aria-labelledby="formTitle">
+        <h2 class="panel-title" id="formTitle">
+          <span id="formModeBadge">Add Entry</span>
+        </h2>
+        <form id="entryForm" class="entry-form" novalidate>
+          <input type="hidden" id="editId" name="editId">
+
+          <div class="form-row">
+            <label for="dateInput">Date <span class="required">*</span></label>
+            <input type="date" id="dateInput" name="date" required max="">
+            <span class="error-msg" id="dateError"></span>
+          </div>
+
+          <div class="form-row">
+            <label for="subjectSelect">Subject <span class="required">*</span></label>
+            <select id="subjectSelect" name="subject" required>
+              <option value="">Select Subject</option>
+              <option value="Maths">Maths</option>
+              <option value="Science">Science</option>
+              <option value="English">English</option>
+              <option value="History">History</option>
+              <option value="Geography">Geography</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="__custom__">Other (Custom)</option>
+            </select>
+            <span class="error-msg" id="subjectError"></span>
+          </div>
+
+          <div class="form-row custom-subject-row hidden" id="customSubjectRow">
+            <label for="customSubject">Custom Subject <span class="required">*</span></label>
+            <input type="text" id="customSubject" name="customSubject" placeholder="Enter subject name" maxlength="30">
+            <span class="error-msg" id="customSubjectError"></span>
+          </div>
+
+          <div class="form-row">
+            <label for="topicInput">Topic (Optional)</label>
+            <input type="text" id="topicInput" name="topic" placeholder="e.g., Algebra, Optics" maxlength="50">
+          </div>
+
+          <div class="form-row">
+            <label for="minutesInput">Minutes Studied <span class="required">*</span></label>
+            <input type="number" id="minutesInput" name="minutes" required min="1" max="1440" step="1" placeholder="30">
+            <span class="error-msg" id="minutesError"></span>
+            <small class="text-muted">Quick add:</small>
+            <div class="time-chips" id="timeChips"></div>
+          </div>
+
+          <div class="form-row">
+            <label>Confidence <span class="required">*</span></label>
+            <div class="confidence-selector" role="radiogroup" aria-label="Confidence rating">
+              <button type="button" class="confidence-btn" data-value="1" aria-label="1 - Struggling"><span>1</span><small>Struggling</small></button>
+              <button type="button" class="confidence-btn" data-value="2" aria-label="2 - Shaky"><span>2</span><small>Shaky</small></button>
+              <button type="button" class="confidence-btn" data-value="3" aria-label="3 - Okay"><span>3</span><small>Okay</small></button>
+              <button type="button" class="confidence-btn" data-value="4" aria-label="4 - Confident"><span>4</span><small>Confident</small></button>
+              <button type="button" class="confidence-btn" data-value="5" aria-label="5 - Mastered"><span>5</span><small>Mastered</small></button>
+            </div>
+            <input type="hidden" id="confidenceInput" name="confidence" required>
+            <span class="error-msg" id="confidenceError"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">Save Session</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Dashboard KPIs -->
+      <aside class="dashboard-sidebar">
+        <!-- Weekly Goal -->
+        <section class="hud-panel goal-panel" aria-labelledby="goalTitle">
+          <h2 class="panel-title" id="goalTitle">Weekly Goal</h2>
+          <div class="goal-input-row">
+            <label for="weeklyGoalInput" class="visually-hidden">Weekly study hours</label>
+            <input type="number" id="weeklyGoalInput" min="1" max="168" step="0.5" value="10" aria-label="Weekly study hours">
+            <span class="unit">hrs</span>
+          </div>
+          <div class="circular-progress" aria-label="Weekly progress">
+            <div class="circular-progress-bg"></div>
+            <div class="circular-progress-fill" style="stroke-dashoffset: 100.5;"></div>
+            <div class="circular-progress-text" id="circularProgressText">0%</div>
+            <div class="circular-progress-label">of goal</div>
+          </div>
+          <div class="progress-bar-container" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progressBar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            <div class="progress-shimmer"></div>
+          </div>
+          <div class="progress-stats">
+            <span id="progressText">0 / 10 hrs</span>
+            <span id="progressPct">0%</span>
+          </div>
+        </section>
+
+        <!-- Study Streak & XP -->
+        <section class="hud-panel streak-panel" aria-labelledby="streakTitle">
+          <h2 class="panel-title" id="streakTitle">Study Streak</h2>
+          <div class="streak-display">
+            <div class="streak-main">
+              <span class="streak-number" id="streakCount">0</span>
+              <span class="streak-label">Day Streak</span>
+            </div>
+            <div class="streak-status" id="streakStatus">No session today</div>
+          </div>
+          <div class="xp-bar-container">
+            <div class="xp-bar" id="xpBar" style="width: 0%"></div>
+          </div>
+          <div class="xp-stats">
+            <span id="xpCurrent">0</span> / <span id="xpNext">600</span> XP
+          </div>
+        </section>
+
+        <!-- Weakest Subject KPI -->
+        <section class="hud-panel weakest-panel" aria-labelledby="weakestTitle">
+          <h2 class="panel-title" id="weakestTitle">Weakest Subject</h2>
+          <div class="weakest-display" id="weakestDisplay">
+            <div class="weakest-main">
+              <span class="weakest-subject" id="weakestSubject">—</span>
+              <span class="weakest-hours" id="weakestHours">0h 0m (7 days)</span>
+            </div>
+            <div class="weakest-confidence" id="weakestConfidence">Avg confidence: —</div>
+          </div>
+        </section>
+
+        <!-- Chart Toggle -->
+        <section class="hud-panel chart-panel" aria-labelledby="chartTitle">
+          <div class="chart-header">
+            <h2 class="panel-title" id="chartTitle">Study Time per Subject</h2>
+            <div class="chart-toggle">
+              <button type="button" class="toggle-btn active" data-chart="bar" aria-pressed="true">Bar</button>
+              <button type="button" class="toggle-btn" data-chart="doughnut" aria-pressed="false">Doughnut</button>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="studyChart" aria-label="Study time per subject chart"></canvas>
+          </div>
+          <div class="chart-period-toggle">
+            <label class="toggle-switch">
+              <input type="checkbox" id="chartPeriodToggle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+            <span id="chartPeriodLabel">Last 7 Days</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- History Section (Full Width) -->
+    <section class="hud-panel history-panel" aria-labelledby="historyTitle">
+      <div class="panel-header">
+        <h2 class="panel-title" id="historyTitle">Study History</h2>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-ghost" id="resetDemoBtn">Reset Demo Data</button>
+          <button type="button" class="btn btn-danger" id="clearAllBtn">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar" id="filterBar">
+        <div class="filter-row">
+          <div class="filter-group search-group">
+            <label for="searchInput" class="visually-hidden">Search sessions</label>
+            <input type="search" id="searchInput" placeholder="Search subject or topic..." aria-label="Search sessions">
+          </div>
+          <div class="filter-group">
+            <label for="subjectFilter" class="visually-hidden">Filter by subject</label>
+            <select id="subjectFilter" aria-label="Filter by subject">
+              <option value="">All Subjects</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="dateFrom" class="visually-hidden">From date</label>
+            <input type="date" id="dateFrom" aria-label="From date">
+          </div>
+          <div class="filter-group">
+            <label for="dateTo" class="visually-hidden">To date</label>
+            <input type="date" id="dateTo" aria-label="To date">
+          </div>
+          <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Clear Filters</button>
+        </div>
+        <div class="filter-count" id="filterCount">Showing 0 of 0 sessions</div>
+      </div>
+
+      <!-- History List -->
+      <div class="history-list" id="historyList" role="list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <p>No study sessions yet.</p>
+        <p class="hint">Add your first session above to get started!</p>
+      </div>
+    </section>
+
+    <!-- Bonus Widgets Row -->
+    <section class="bonus-grid" aria-label="Bonus features">
+      <!-- Focus Timer -->
+      <section class="hud-panel timer-panel" aria-labelledby="timerTitle">
+        <h2 class="panel-title" id="timerTitle">Focus Timer</h2>
+        <div class="timer-display" id="timerDisplay" role="timer" aria-live="off">25:00</div>
+        <div class="timer-presets">
+          <button type="button" class="preset-btn active" data-minutes="25">25m</button>
+          <button type="button" class="preset-btn" data-minutes="45">45m</button>
+          <button type="button" class="preset-btn" data-minutes="15">15m</button>
+          <button type="button" class="preset-btn" data-minutes="custom" id="customPresetBtn">Custom</button>
+        </div>
+        <div class="custom-timer-row hidden" id="customTimerRow">
+          <label for="customMinutes" class="visually-hidden">Custom minutes</label>
+          <input type="number" id="customMinutes" min="1" max="180" value="30" aria-label="Custom minutes">
+          <span class="unit">min</span>
+        </div>
+        <div class="timer-controls">
+          <button type="button" class="btn btn-primary timer-btn" id="timerStartBtn" aria-label="Start timer">Start</button>
+          <button type="button" class="btn btn-secondary timer-btn" id="timerPauseBtn" aria-label="Pause timer" disabled>Pause</button>
+          <button type="button" class="btn btn-ghost timer-btn" id="timerResetBtn" aria-label="Reset timer">Reset</button>
+        </div>
+        <button type="button" class="btn btn-accent log-session-btn hidden" id="logSessionBtn">Log Session</button>
+      </section>
+
+      <!-- Exam Countdown -->
+      <section class="hud-panel exam-panel" aria-labelledby="examTitle">
+        <h2 class="panel-title" id="examTitle">Exam Countdown</h2>
+        <div class="exam-list" id="examList" role="list">
+          <!-- Rendered dynamically -->
+        </div>
+        <button type="button" class="btn btn-secondary" id="addExamBtn">Add Exam</button>
+        <div class="exam-form hidden" id="examForm">
+          <input type="hidden" id="editExamId">
+          <div class="form-row">
+            <label for="examName">Exam Name <span class="required">*</span></label>
+            <input type="text" id="examName" required maxlength="50" placeholder="e.g., Midterm Exams">
+          </div>
+          <div class="form-row">
+            <label for="examDate">Exam Date <span class="required">*</span></label>
+            <input type="date" id="examDate" required min="">
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary" id="saveExamBtn">Save Exam</button>
+            <button type="button" class="btn btn-secondary" id="cancelExamBtn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Smart Study Coach -->
+      <section class="hud-panel coach-panel" aria-labelledby="coachTitle">
+        <h2 class="panel-title" id="coachTitle">Study Coach</h2>
+        <div class="coach-content" id="coachContent">
+          <p class="coach-hint">Click "Generate Today's Sprint Plan" for personalized recommendations.</p>
+        </div>
+        <button type="button" class="btn btn-accent" id="generatePlanBtn">Generate Today's Sprint Plan</button>
+      </section>
+    </section>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Confirmation Modal -->
+    <dialog class="modal" id="confirmModal">
+      <div class="modal-content">
+        <h3 id="modalTitle"></h3>
+        <p id="modalMessage"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
+          <button type="button" class="btn btn-danger" id="modalConfirm">Confirm</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
