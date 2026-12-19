@@ -1,0 +1,122 @@
+name: StudySprint Release Builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Copy web assets
+        run: |
+          mkdir -p packaging/desktop/web
+          cp index.html style.css app.js packaging/desktop/web/
+      - name: Install dependencies
+        workingDirectory: packaging/desktop
+        run: npm install
+      - name: Build Windows executable
+        workingDirectory: packaging/desktop
+        run: npx electron-builder --win portable
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studysprint-windows
+          path: packaging/desktop/dist/StudySprint-Windows.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Copy web assets
+        run: |
+          mkdir -p packaging/desktop/web
+          cp index.html style.css app.js packaging/desktop/web/
+      - name: Install dependencies
+        workingDirectory: packaging/desktop
+        run: npm install
+      - name: Build Linux deb package
+        workingDirectory: packaging/desktop
+        run: npx electron-builder --linux deb
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studysprint-linux
+          path: packaging/desktop/dist/StudySprint-Linux.deb
+
+  build-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Create temp build folder
+        run: mkdir -p /tmp/android-build
+      - name: Initialize Capacitor
+        run: |
+          cd /tmp/android-build
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "com.studysprint.app" "StudySprint"
+      - name: Copy web assets
+        run: |
+          cp index.html style.css app.js /tmp/android-build/www/
+      - name: Add Android platform
+        run: |
+          cd /tmp/android-build
+          npx cap add android
+          npx cap sync android
+      - name: Build Android APK
+        run: |
+          cd /tmp/android-build
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Copy APK artifact
+        run: |
+          mkdir -p /tmp/release-assets
+          cp /tmp/android-build/android/app/build/outputs/apk/debug/app-debug.apk /tmp/release-assets/StudySprint-Android.apk
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studysprint-android
+          path: /tmp/release-assets/StudySprint-Android.apk
+
+  publish-release:
+    needs: [build-windows, build-linux, build-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets/
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: "StudySprint v1.0.0 (Windows, Linux & Android)"
+          files: release-assets/*

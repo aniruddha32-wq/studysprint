@@ -1,0 +1,26 @@
+{
+  "name": "studysprint",
+  "version": "1.0.0",
+  "description": "StudySprint — Smart Study Planner & RPG Productivity Dashboard",
+  "author": "Aniruddha Ghosh <aniruddha32-wq@users.noreply.github.com>",
+  "homepage": "https://aniruddha32-wq.github.io/studysprint/",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.studysprint.app",
+    "productName": "StudySprint",
+    "files": ["main.js", "web/**/*"],
+    "win": {
+      "target": ["portable"],
+      "artifactName": "StudySprint-Windows.exe"
+    },
+    "linux": {
+      "target": ["deb"],
+      "category": "Education",
+      "artifactName": "StudySprint-Linux.deb"
+    }
+  }
+}
